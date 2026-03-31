@@ -1,0 +1,109 @@
+<Window x:Class="ExplorerTabProfilesApp.IconPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Select Profile Icon"
+        Width="760"
+        Height="560"
+        WindowStartupLocation="CenterOwner"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Select a profile icon"
+                       FontSize="22"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="Pick an icon from the library, browse for a new one, or drag an image into this window to import it." />
+        </StackPanel>
+
+        <ListBox x:Name="IconsList"
+                 Grid.Row="2"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="TileRoot"
+                            Width="140"
+                            Margin="0,0,12,12"
+                            Padding="10"
+                            Background="{DynamicResource PanelSubtleBrush}"
+                            BorderBrush="Transparent"
+                            BorderThickness="2"
+                            CornerRadius="10">
+                        <StackPanel>
+                            <Border Height="90"
+                                    CornerRadius="8"
+                                    Background="{DynamicResource PanelBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                                    BorderThickness="1">
+                                <Image Source="{Binding FullPath, Converter={StaticResource IconPathToImageSourceConverter}}"
+                                       Stretch="Uniform" />
+                            </Border>
+                            <TextBlock Margin="0,8,0,0"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding DisplayName}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Margin="0,2,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Text="{Binding ExtensionLabel}" />
+                        </StackPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                            <Setter TargetName="TileRoot" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+                            <Setter TargetName="TileRoot" Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="140" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="140" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Click="Cancel_Click" Content="Cancel" />
+            <Button Grid.Column="2" Click="Browse_Click" Content="Browse..." />
+            <Button Grid.Column="4" Click="Clear_Click" Content="Clear icon" />
+            <Button Grid.Column="6" Click="Use_Click" Content="Use selected" />
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,106 @@
+<Window x:Class="ExplorerTabProfilesApp.ProfileQuickLaunchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Launch Profile"
+        Width="560"
+        Height="620"
+        WindowStartupLocation="CenterOwner"
+        MinWidth="460"
+        MinHeight="420"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Launch a saved profile"
+                       FontSize="22"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="Pick the profile whose Explorer windows and saved tabs you want to open." />
+        </StackPanel>
+
+        <ListBox x:Name="ProfilesList"
+                 Grid.Row="2"
+                 ItemsSource="{Binding}"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 HorizontalContentAlignment="Stretch">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Root"
+                                        Background="Transparent"
+                                        CornerRadius="6">
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource SelectionBrushTheme}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,0,0,10"
+                            Padding="12"
+                            Background="{DynamicResource PanelSubtleBrush}"
+                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="46" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    Width="46"
+                                    Height="46"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource PrimaryBrush}">
+                                <Image Source="{Binding ResolvedIconPath, Converter={StaticResource IconPathToImageSourceConverter}}"
+                                       Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Margin="0,4,0,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Text="{Binding LaunchSummary}" />
+                                <TextBlock Margin="0,3,0,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Text="{Binding QuickLaunchDetail}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Click="Cancel_Click" Content="Cancel" />
+            <Button Grid.Column="2" Click="Launch_Click" Content="Launch" />
+        </Grid>
+    </Grid>
+</Window>

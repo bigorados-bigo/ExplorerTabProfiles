@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+
+PortableBuild/
+_research/
+
+*.user
+*.suo
+*.log
+
+ExplorerTabProfilesApp/bin/
+ExplorerTabProfilesApp/obj/

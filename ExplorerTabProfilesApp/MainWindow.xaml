@@ -1,0 +1,722 @@
+<Window x:Class="ExplorerTabProfilesApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Explorer Tab Profiles"
+        Width="1120"
+        Height="760"
+        MinWidth="820"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{DynamicResource PrimaryBrush}"
+                CornerRadius="18"
+                Padding="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Explorer Tab Profiles"
+                               Foreground="White"
+                               FontSize="28"
+                               FontWeight="SemiBold" />
+                    <TextBlock Margin="0,6,0,0"
+                               Foreground="#E8FFFFFF"
+                               Text="Save Explorer windows, their paths, and optionally their desktop position. Capture and diagnostics are still here, just out of the way." />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        Background="#1FFFFFFF"
+                        CornerRadius="12"
+                        Padding="12,8"
+                        Margin="14,0,0,0"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Dark mode"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
+                        <CheckBox IsChecked="{Binding IsDarkTheme}"
+                                  VerticalAlignment="Center"
+                                  Foreground="White" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"
+                                  MinWidth="220" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                    BorderThickness="1"
+                    CornerRadius="18"
+                    Padding="14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Profiles"
+                                   FontSize="22"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="Pick one, save it, or launch its Explorer windows and tabs." />
+                    </StackPanel>
+
+                    <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Button Grid.Row="0" Grid.Column="0" Command="{Binding AddProfileCommand}" Content="New" />
+                        <Button Grid.Row="0" Grid.Column="2" Command="{Binding DuplicateProfileCommand}" Content="Duplicate" />
+                        <Button Grid.Row="2" Grid.Column="0" Command="{Binding RemoveProfileCommand}" Content="Delete" />
+                        <Button Grid.Row="2" Grid.Column="2" Command="{Binding SaveProfilesCommand}" Content="Save" />
+                        <Button Grid.Row="4" Grid.ColumnSpan="3" Command="{Binding LaunchProfileCommand}" Content="Launch profile" />
+                    </Grid>
+
+                    <Border Margin="0,14,0,0"
+                            Padding="0,0,4,0"
+                            Background="Transparent"
+                            CornerRadius="12"
+                            ClipToBounds="True">
+                        <ListBox ItemsSource="{Binding Profiles}"
+                                 SelectedItem="{Binding SelectedProfile}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 HorizontalContentAlignment="Stretch">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,10"
+                                            Padding="12"
+                                            Background="{DynamicResource PanelSubtleBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                                            BorderThickness="1"
+                                            CornerRadius="12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="42" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0"
+                                                    Width="42"
+                                                    Height="42"
+                                                    CornerRadius="10"
+                                                    Background="{DynamicResource PrimaryBrush}">
+                                                <Grid>
+                                                    <Image Source="{Binding ResolvedIconPath, Converter={StaticResource IconPathToImageSourceConverter}}"
+                                                           Stretch="UniformToFill" />
+                                                </Grid>
+                                            </Border>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Margin="0,4,0,0"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           Text="{Binding LaunchSummary}"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="10"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Style="{StaticResource SubtleGridSplitterStyle}"
+                          ShowsPreview="True"
+                          ResizeBehavior="PreviousAndNext" />
+
+            <Border Grid.Column="2"
+                    Margin="12,0,0,0"
+                    Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                    BorderThickness="1"
+                    CornerRadius="18"
+                    Padding="14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="{Binding SelectedProfile.Name}" FontSize="24" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="{Binding ProfileSummary}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <UniformGrid Grid.Row="0" Columns="4" HorizontalAlignment="Left">
+                            <Button Command="{Binding ShowProfileSectionCommand}" Content="Profile" MinWidth="108" Margin="0,0,10,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsProfileSectionSelected}" Value="True">
+                                                <Setter Property="Tag" Value="Selected" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding ShowCaptureSectionCommand}" Content="Capture" MinWidth="108" Margin="0,0,10,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCaptureSectionSelected}" Value="True">
+                                                <Setter Property="Tag" Value="Selected" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding ShowDiagnosticsSectionCommand}" Content="Diagnostics" MinWidth="108" Margin="0,0,10,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDiagnosticsSectionSelected}" Value="True">
+                                                <Setter Property="Tag" Value="Selected" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding ShowSettingsSectionCommand}" Content="Settings" MinWidth="108">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSettingsSectionSelected}" Value="True">
+                                                <Setter Property="Tag" Value="Selected" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </UniformGrid>
+
+                        <Grid Grid.Row="2">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          Visibility="{Binding IsProfileSectionSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <ScrollViewer.Resources>
+                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+                                        <Setter Property="Width" Value="5" />
+                                    </Style>
+                                </ScrollViewer.Resources>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="12" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="12" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0"
+                                            Background="{DynamicResource PanelSubtleBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="280" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                                <TextBlock Text="Profile name" FontWeight="SemiBold" />
+                                                <TextBox Margin="0,8,0,0" Text="{Binding SelectedProfile.Name, UpdateSourceTrigger=PropertyChanged}" />
+                                                <TextBlock Margin="0,12,0,0" Text="Profile icon" FontWeight="SemiBold" />
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="56" />
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0"
+                                                            Width="56"
+                                                            Height="56"
+                                                            CornerRadius="12"
+                                                            Background="{DynamicResource PrimaryBrush}">
+                                                        <Image Source="{Binding SelectedProfileIconPath, Converter={StaticResource IconPathToImageSourceConverter}}"
+                                                               Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                        <Button Width="160" HorizontalAlignment="Left" Click="SelectProfileIcon_Click" Content="Select profile icon" />
+                                                        <TextBlock Margin="0,8,0,0"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   Text="Pick from the icon library or import a new image."
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock Margin="0,12,0,0" Text="What is this setup for?" FontWeight="SemiBold" />
+                                                <TextBox Margin="0,8,0,0"
+                                                         MinHeight="84"
+                                                         AcceptsReturn="True"
+                                                         TextWrapping="Wrap"
+                                                         Text="{Binding SelectedProfile.Notes, UpdateSourceTrigger=PropertyChanged}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1"
+                                                    Background="{DynamicResource PanelBackgroundBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="12"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="What gets saved" FontWeight="SemiBold" />
+                                                    <TextBlock Margin="0,8,0,0"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Text="Each profile saves one or more Explorer windows. Each saved Explorer window contains the tabs that should open inside it, plus an optional desktop position."
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="300" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0"
+                                                Background="{DynamicResource PanelSubtleBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushTheme}"
+                                                BorderThickness="1"
+                                                CornerRadius="14"
+                                                Padding="12">
+                                            <DockPanel>
+                                                <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                                    <Button Width="128" Margin="0,0,8,0" Command="{Binding AddSavedWindowCommand}" Content="Add window" />
+                                                    <Button Width="128" Command="{Binding RemoveSavedWindowCommand}" Content="Remove" />
+                                                </WrapPanel>
+                                                <StackPanel DockPanel.Dock="Top">
+                                                    <TextBlock Text="Saved Explorer windows" FontWeight="SemiBold" />
+                                                    <TextBlock Margin="0,4,0,0"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Text="Each item below becomes one Explorer window. Select one to edit which tabs open inside that window."
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <ListBox Margin="0,12,0,0"
+                                                         ItemsSource="{Binding SelectedProfile.Windows}"
+                                                         SelectedItem="{Binding SelectedSavedWindow}"
+                                                         Background="Transparent"
+                                                         BorderThickness="0"
+                                                         HorizontalContentAlignment="Stretch">
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Margin="0,0,0,8"
+                                                                    Padding="10"
+                                                                    Background="{DynamicResource PanelBackgroundBrush}"
+                                                                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="10">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                                    <TextBlock Margin="0,4,0,0"
+                                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                               Text="{Binding TabSummary}"
+                                                                               TextWrapping="Wrap" />
+                                                                    <TextBlock Margin="0,4,0,0"
+                                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                               Text="{Binding TabPreviewSummary}"
+                                                                               TextWrapping="Wrap" />
+                                                                    <TextBlock Margin="0,4,0,0"
+                                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                               Text="{Binding PlacementSummary}"
+                                                                               TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                            </DockPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="2"
+                                                Background="{DynamicResource PanelSubtleBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushTheme}"
+                                                BorderThickness="1"
+                                                CornerRadius="14"
+                                                Padding="12">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="10" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="10" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="10" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="10" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+
+                                                <TextBlock Text="Selected Explorer window" FontWeight="SemiBold" />
+
+                                                <Grid Grid.Row="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="180" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Margin="0,0,12,0">
+                                                        <TextBlock Text="Explorer window label" FontWeight="SemiBold" />
+                                                        <TextBox Margin="0,8,0,0" Text="{Binding SelectedSavedWindow.Title, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </StackPanel>
+                                                    <CheckBox Grid.Column="1"
+                                                              Content="Remember position"
+                                                              VerticalAlignment="Bottom"
+                                                              IsChecked="{Binding SelectedSavedWindow.RememberPlacement}" />
+                                                </Grid>
+
+                                                <UniformGrid Grid.Row="4" Columns="4">
+                                                    <StackPanel Margin="0,0,8,0">
+                                                        <TextBlock Text="Left" FontWeight="SemiBold" />
+                                                        <TextBox Margin="0,6,0,0" Text="{Binding SelectedSavedWindow.Left, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0}}" />
+                                                    </StackPanel>
+                                                    <StackPanel Margin="0,0,8,0">
+                                                        <TextBlock Text="Top" FontWeight="SemiBold" />
+                                                        <TextBox Margin="0,6,0,0" Text="{Binding SelectedSavedWindow.Top, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0}}" />
+                                                    </StackPanel>
+                                                    <StackPanel Margin="0,0,8,0">
+                                                        <TextBlock Text="Width" FontWeight="SemiBold" />
+                                                        <TextBox Margin="0,6,0,0" Text="{Binding SelectedSavedWindow.Width, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0}}" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock Text="Height" FontWeight="SemiBold" />
+                                                        <TextBox Margin="0,6,0,0" Text="{Binding SelectedSavedWindow.Height, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0}}" />
+                                                    </StackPanel>
+                                                </UniformGrid>
+
+                                                <StackPanel Grid.Row="6">
+                                                    <TextBlock Margin="0,0,0,8"
+                                                               Text="Tabs inside this Explorer window"
+                                                               FontWeight="SemiBold" />
+                                                    <ListBox
+                                                         ItemsSource="{Binding SelectedSavedWindow.Tabs}"
+                                                         SelectedItem="{Binding SelectedTab}"
+                                                         Background="Transparent"
+                                                         BorderThickness="0"
+                                                         HorizontalContentAlignment="Stretch">
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Margin="0,0,0,8"
+                                                                    Padding="10"
+                                                                    Background="{DynamicResource PanelBackgroundBrush}"
+                                                                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="10">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBox Grid.Column="0" Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}" />
+                                                                    <TextBlock Grid.Column="1"
+                                                                               Margin="10,0,0,0"
+                                                                               VerticalAlignment="Center"
+                                                                               Foreground="{Binding ExistsBrush}"
+                                                                               Text="{Binding ExistsLabel}" />
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                    </ListBox>
+                                                </StackPanel>
+
+                                                <WrapPanel Grid.Row="8">
+                                                    <Button Width="120" Margin="0,0,8,0" Command="{Binding AddTabCommand}" Content="Add tab" />
+                                                    <Button Width="120" Command="{Binding RemoveTabCommand}" Content="Remove tab" />
+                                                </WrapPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+
+                                    <Border Grid.Row="4"
+                                            Background="{DynamicResource PanelSubtleBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="12">
+                                        <TextBlock Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Text="Each saved Explorer window can hold multiple saved tabs. Use the list above to choose a window, then edit the tabs that should open inside it."
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+                                </Grid>
+                            </ScrollViewer>
+
+                            <Grid Visibility="{Binding IsCaptureSectionSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="10" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0"
+                                        Background="{DynamicResource PanelSubtleBrush}"
+                                        BorderBrush="{DynamicResource BorderBrushTheme}"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Padding="12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Capture from open Explorer windows" FontWeight="SemiBold" />
+                                            <TextBlock Margin="0,4,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Text="Each card below represents one currently open Explorer window. Use the add flow when you want to choose individual tabs from inside those windows."
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <WrapPanel Grid.Column="1">
+                                            <Button Width="140" Margin="0,0,8,0" Click="OpenAddCapture_Click" Content="Open add flow" />
+                                            <Button Width="130" Margin="0,0,8,0" Command="{Binding RefreshDetectedWindowsCommand}" Content="Refresh" />
+                                            <Button Width="130" Margin="0,0,8,0" Command="{Binding ImportSelectedWindowCommand}" Content="Import window" />
+                                            <Button Width="130" Command="{Binding ImportAllDetectedWindowsCommand}" Content="Import all windows" />
+                                        </WrapPanel>
+                                    </Grid>
+                                </Border>
+                                <ListBox Grid.Row="2"
+                                         ItemsSource="{Binding DetectedWindows}"
+                                         SelectedItem="{Binding SelectedDetectedWindow}"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         HorizontalContentAlignment="Stretch">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,0,10"
+                                                    Padding="12"
+                                                    Background="{DynamicResource PanelSubtleBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="12">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="220" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="{Binding WindowHeader}" FontWeight="SemiBold" />
+                                                        <TextBlock Margin="0,4,0,0"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   Text="{Binding LiveTabSummary}"
+                                                                   TextWrapping="Wrap" />
+                                                        <ItemsControl Margin="0,8,0,0"
+                                                                      ItemsSource="{Binding Tabs}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Margin="0,0,0,4"
+                                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                               Text="{Binding DisplayLabel}"
+                                                                               TextWrapping="Wrap" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1"
+                                                               HorizontalAlignment="Right"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Text="{Binding PlacementSummary}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+
+                            <Grid Visibility="{Binding IsDiagnosticsSectionSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="10" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <WrapPanel Grid.Row="0">
+                                    <Button Width="120" Margin="0,0,8,0" Command="{Binding RefreshDiagnosticsCommand}" Content="Refresh log" />
+                                    <Button Width="140" Margin="0,0,8,0" Command="{Binding OpenLogFolderCommand}" Content="Open log folder" />
+                                    <Button Width="130" Command="{Binding ShowDataFileCommand}" Content="Show file paths" />
+                                </WrapPanel>
+                                <TextBox Grid.Row="2"
+                                         IsReadOnly="True"
+                                         Text="{Binding DiagnosticsText}"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Auto"
+                                         Background="{DynamicResource PanelSubtleBrush}"
+                                         BorderBrush="{DynamicResource BorderBrushTheme}"
+                                         BorderThickness="1"
+                                         FontFamily="Consolas"
+                                         FontSize="13"
+                                         Padding="12" />
+                            </Grid>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          Visibility="{Binding IsSettingsSectionSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="12" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="12" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0"
+                                            Background="{DynamicResource PanelSubtleBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="12">
+                                        <StackPanel>
+                                            <TextBlock Text="Shortcut bindings" FontWeight="SemiBold" />
+                                            <TextBlock Margin="0,4,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Text="{Binding ShortcutCaptureStatus}"
+                                                       TextWrapping="Wrap" />
+
+                                            <Grid Margin="0,12,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="220" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="100" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Global launch profile" />
+                                                <TextBox Grid.Column="1" Margin="8,0,8,0" IsReadOnly="True" Text="{Binding Settings.GlobalLaunchProfileShortcut}" />
+                                                <Button Grid.Column="2" Command="{Binding BindGlobalShortcutCommand}" Content="Bind" />
+                                                <Button Grid.Column="4" Command="{Binding ClearGlobalShortcutCommand}" Content="Unbind" />
+                                            </Grid>
+
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="220" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="100" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Explorer-focused launch" />
+                                                <TextBox Grid.Column="1" Margin="8,0,8,0" IsReadOnly="True" Text="{Binding Settings.ExplorerFocusedLaunchProfileShortcut}" />
+                                                <Button Grid.Column="2" Command="{Binding BindExplorerShortcutCommand}" Content="Bind" />
+                                                <Button Grid.Column="4" Command="{Binding ClearExplorerShortcutCommand}" Content="Unbind" />
+                                            </Grid>
+
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="220" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="100" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Global add from Explorer" />
+                                                <TextBox Grid.Column="1" Margin="8,0,8,0" IsReadOnly="True" Text="{Binding Settings.GlobalAddProfileShortcut}" />
+                                                <Button Grid.Column="2" Command="{Binding BindGlobalAddShortcutCommand}" Content="Bind" />
+                                                <Button Grid.Column="4" Command="{Binding ClearGlobalAddShortcutCommand}" Content="Unbind" />
+                                            </Grid>
+
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="220" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="100" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Explorer-focused add" />
+                                                <TextBox Grid.Column="1" Margin="8,0,8,0" IsReadOnly="True" Text="{Binding Settings.ExplorerFocusedAddProfileShortcut}" />
+                                                <Button Grid.Column="2" Command="{Binding BindExplorerAddShortcutCommand}" Content="Bind" />
+                                                <Button Grid.Column="4" Command="{Binding ClearExplorerAddShortcutCommand}" Content="Unbind" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Row="2"
+                                            Background="{DynamicResource PanelSubtleBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="12">
+                                        <StackPanel>
+                                            <TextBlock Text="Icon library" FontWeight="SemiBold" />
+                                            <TextBlock Margin="0,4,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Text="Drop profile icon files into the icons folder. Supported file types for the library are PNG, ICO, GIF, SVG, JPG, and BMP."
+                                                       TextWrapping="Wrap" />
+                                            <TextBox Margin="0,10,0,0" IsReadOnly="True" Text="{Binding IconsFolderPath, Mode=OneWay}" />
+                                            <Button Margin="0,10,0,0" Width="160" Command="{Binding RefreshIconsCommand}" Content="Refresh icon library" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Row="4"
+                                            Background="{DynamicResource PanelSubtleBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="12">
+                                        <TextBlock Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Text="Global launch opens a small profile picker popup. Explorer-focused launch only reacts when Windows Explorer is the currently focused app."
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+                                </Grid>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="4"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushTheme}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="10,8">
+            <TextBlock Text="{Binding StatusMessage}"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</Window>
